@@ -6,8 +6,14 @@ import digiHeadshot from "../assets/photos/digi-headshot.jpg";
 import digiSmile from "../assets/photos/digi-smile.jpg";
 import digiFront from "../assets/photos/digi-front.jpg";
 import digiFull from "../assets/photos/digi-full.jpg";
-import aiProfileRight from "../assets/photos/ai-full-profile-right.jpg";
-import aiBack from "../assets/photos/ai-full-back.jpg";
+import shootBeauty from "../assets/photos/shoot/beauty-white-shirt.jpg";
+import shootJacket from "../assets/photos/shoot/tailoring-jacket.jpg";
+import shootKnit from "../assets/photos/shoot/tailoring-knit.jpg";
+import shootRedArm from "../assets/photos/shoot/red-arm-up.jpg";
+import shootRedHip from "../assets/photos/shoot/red-hip.jpg";
+import shootLeather from "../assets/photos/shoot/leather-boots.jpg";
+import shootWhiteSeated from "../assets/photos/shoot/white-seated.jpg";
+import shootWhiteSmile from "../assets/photos/shoot/white-smile.jpg";
 import alo from "../assets/photos/alo.jpg";
 import igWalk from "../assets/photos/ig-walk.jpg";
 import igLounge from "../assets/photos/ig-lounge.jpg";
@@ -28,6 +34,39 @@ export const profile = {
   tiktok: "https://www.tiktok.com/@fizoliravioli",
   tiktokHandle: "@fizoliravioli",
   email: "fizaxsheikh@gmail.com",
+  agency: "The Key Mgmt",
+  agencyUrl: "https://www.thekeymgmt.com/models/women/3207110/fiza",
+  compCard: "/fiza-sheikh-comp-card.pdf",
+};
+
+// Measurements, shown with the digis and on the comp card.
+export const stats = [
+  { label: "Height", value: `5'6"` },
+  { label: "Bust", value: "32C" },
+  { label: "Waist", value: `27"` },
+  { label: "Hips", value: `38"` },
+  { label: "Dress", value: "US 4/6" },
+  { label: "Shoe", value: "7" },
+  { label: "Hair", value: "Black" },
+  { label: "Eyes", value: "Brown" },
+];
+
+// "The Feature": the test shoot. `look` groups photos by outfit.
+export const shoot = {
+  credit: "Photographed by Alanna Gilbert",
+  date: "Los Angeles · August 2026",
+  lead: { src: shootBeauty, caption: "Beauty" },
+  grid: [
+    { src: shootJacket, caption: "Look 01 · Tailoring" },
+    { src: shootKnit, caption: "Look 01 · Tailoring" },
+    { src: shootRedArm, caption: "Look 02 · Red" },
+    { src: shootRedHip, caption: "Look 02 · Red" },
+  ],
+  row: [
+    { src: shootLeather, caption: "Look 03 · Leather" },
+    { src: shootWhiteSeated, caption: "Look 04 · White linen" },
+    { src: shootWhiteSmile, caption: "Look 04 · White linen" },
+  ],
 };
 
 export const issue = { number: "01", season: "Fall 2026" };
@@ -37,8 +76,8 @@ export const cover = {
   cutout: coverCutout,
   // Clickable cover lines on the right (desktop)
   lines: [
-    { text: "Inside: the digis", href: "#digis" },
-    { text: "Pages from the mood board", href: "#moodboard" },
+    { text: "Inside: the new shoot", href: "#portfolio" },
+    { text: "Digis & stats", href: "#digis" },
     { text: "Let's work together", href: "#contact" },
   ],
   headline: "The one to watch",
@@ -62,18 +101,15 @@ export const about = {
   video: { src: onTheGo, poster: onTheGoPoster, caption: "On the go, Los Angeles" },
 };
 
-// Digitals in the order agencies expect (headshots, mid, full length, profiles, back).
-// `ai: true` marks AI-generated angles (noted in alt text only).
-export const digis: { src: string; caption: string; ai?: boolean }[] = [
+// Digitals in the order agencies expect (headshot, smile, waist up, full length).
+// Only real, unretouched photos belong here; add profile and back shots when you have them.
+export const digis: { src: string; caption: string }[] = [
   { src: digiHeadshot, caption: "Headshot" },
   { src: digiSmile, caption: "Smile" },
   { src: digiFront, caption: "Waist up" },
   { src: digiFull, caption: "Full length" },
-  { src: aiProfileRight, caption: "Full length, profile", ai: true },
-  { src: aiBack, caption: "Full length, back", ai: true },
 ];
 
-// Brands worked with, shown in About.
 // Brands worked with, shown in About. `src` opens a photo; `href` links to the post.
 export const workedWith: { brand: string; src?: string; href?: string }[] = [
   { brand: "Alo Wellness Club", src: alo },

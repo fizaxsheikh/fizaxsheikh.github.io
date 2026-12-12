@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
-import { about, cover, digis, instagramPosts, issue, profile, ticker, workedWith } from "./content";
+import { about, cover, digis, instagramPosts, issue, profile, shoot, stats, ticker, workedWith } from "./content";
 import { Cursor, Reveal, prefersReducedMotion, useMediaQuery, useScrollProgress } from "./motion";
 import moodboard from "../assets/photos/moodboard.jpg";
 import pink from "../assets/photos/pink.jpg";
@@ -21,6 +21,7 @@ export function BrandSite() {
           <Cover />
           <Ticker />
           <About />
+          <Feature />
           <Digis />
           <MoodBoard />
           <OnInstagram />
@@ -35,6 +36,7 @@ export function BrandSite() {
 
 const navLinks = [
   { href: "#about", label: "About" },
+  { href: "#portfolio", label: "Portfolio" },
   { href: "#digis", label: "Digis" },
   { href: "#moodboard", label: "Mood Board" },
   { href: "#contact", label: "Contact" },
@@ -280,6 +282,69 @@ function VideoTile({ src, poster, title, children }: { src: string; poster?: str
   );
 }
 
+// "The Feature": the test shoot, laid out like a magazine spread.
+function Feature() {
+  return (
+    <section id="portfolio" className="mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 md:px-10 md:pb-36">
+      <div className="font-mono-caps flex items-baseline justify-between border-b border-black/15 pb-4 text-xs">
+        <span className="text-cobalt">The Feature</span>
+        <span className="text-black/60">Portfolio · Nº {issue.number}</span>
+      </div>
+
+      <div className="mt-12 flex flex-wrap items-end justify-between gap-6 md:mt-16">
+        <Reveal>
+          <h2 className="font-serif-display text-6xl italic leading-[0.95] md:text-8xl">
+            Four looks,
+            <br />
+            one afternoon.
+          </h2>
+        </Reveal>
+        <Reveal delay={150} className="font-mono-caps space-y-1 text-xs text-black/70 md:text-right">
+          <p>{shoot.credit}</p>
+          <p>{shoot.date}</p>
+        </Reveal>
+      </div>
+
+      <div className="mt-10 grid grid-cols-2 gap-3 md:mt-14 md:grid-cols-12 md:gap-5">
+        <Reveal from="curtain" className="col-span-2 md:col-span-6 md:row-span-2">
+          <FeaturePhoto photo={shoot.lead} index={1} tall />
+        </Reveal>
+        {shoot.grid.map((p, i) => (
+          <Reveal key={p.src} delay={i * 90} className="md:col-span-3">
+            <FeaturePhoto photo={p} index={i + 2} />
+          </Reveal>
+        ))}
+        {shoot.row.map((p, i) => (
+          <Reveal key={p.src} delay={i * 90} className={`md:col-span-4 ${i === 0 ? "col-span-2 md:col-span-4" : ""}`}>
+            <FeaturePhoto photo={p} index={i + 2 + shoot.grid.length} />
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function FeaturePhoto({ photo, index, tall = false }: { photo: Photo; index: number; tall?: boolean }) {
+  const openPhoto = useContext(LightboxContext);
+  return (
+    <figure className={tall ? "flex h-full flex-col" : ""}>
+      <button
+        type="button"
+        data-cursor="View"
+        onClick={() => openPhoto(photo)}
+        className={`photo-hover block w-full overflow-hidden ${tall ? "aspect-[4/5] md:aspect-auto md:flex-1" : "aspect-[4/5]"}`}
+        aria-label={`Open photo: ${photo.caption}`}
+      >
+        <img src={photo.src} alt={`${profile.name}, ${photo.caption.toLowerCase()}`} loading="lazy" className="h-full w-full object-cover" />
+      </button>
+      <figcaption className="font-mono-caps mt-2 flex justify-between gap-3 text-[10px] text-black/60 md:text-[11px]">
+        <span>{String(index).padStart(2, "0")}</span>
+        <span className="text-right">{photo.caption}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 function Digis() {
   const desktop = useMediaQuery("(min-width: 768px)");
   const sectionRef = useRef<HTMLElement>(null);
@@ -329,27 +394,44 @@ function Digis() {
   return (
     <section id="digis" ref={sectionRef} className="relative bg-ink text-paper" style={{ height }}>
       <div className={desktop ? "sticky top-0 flex h-screen flex-col justify-center overflow-hidden" : "py-16"}>
-        <div className="mb-8 flex items-end justify-between px-5 md:mb-10 md:px-10">
+        <div className="mb-8 flex items-end justify-between px-5 md:mb-0 md:px-10">
           <div>
-            <h2 className="font-serif-display text-6xl italic md:text-8xl">Digis</h2>
+            <h2 className="font-serif-display text-6xl italic md:text-7xl">Digis</h2>
             <p className="font-mono-caps mt-3 text-xs text-white/80">For agencies & casting</p>
           </div>
-          <p className="font-mono-caps hidden text-xs text-white/80 md:block">Keep scrolling →</p>
+        </div>
+        <div className="mb-8 flex flex-col gap-5 px-5 md:mt-6 md:mb-8 md:flex-row md:items-end md:justify-between md:px-10">
+          <dl className="grid grid-cols-4 gap-x-5 gap-y-3 md:flex md:gap-x-7">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <dt className="font-mono-caps text-[10px] text-white/60">{s.label}</dt>
+                <dd className="font-serif-display mt-0.5 text-xl md:text-2xl">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="font-mono-caps flex gap-6 text-xs">
+            <a href={profile.compCard} download className="border-b border-[color:var(--blush)] pb-1 text-[color:var(--blush)] hover:text-white">
+              Comp card ↓
+            </a>
+            <a href={profile.agencyUrl} target="_blank" rel="noreferrer" className="border-b border-white/40 pb-1 hover:border-white">
+              {profile.agency} ↗
+            </a>
+          </div>
         </div>
         <div
           ref={trackRef}
           className={`flex gap-4 px-5 will-change-transform md:gap-6 md:px-10 ${desktop ? "" : "snap-x snap-mandatory overflow-x-auto pb-4"}`}
         >
           {digis.map((b, i) => (
-            <figure key={b.caption} className="w-[62vw] shrink-0 snap-center md:w-[26vw]">
+            <figure key={b.caption} className="w-[62vw] shrink-0 snap-center md:w-[min(26vw,34.7vh)]">
               <button
                 type="button"
                 data-cursor="View"
                 onClick={() => openPhoto(b)}
-                className="photo-hover block aspect-[2/3] max-h-[62vh] w-full overflow-hidden"
+                className="photo-hover block aspect-[2/3] max-h-[52vh] w-full overflow-hidden"
                 aria-label={`Open photo: ${b.caption}`}
               >
-                <img src={b.src} alt={b.ai ? `${b.caption} (AI-generated)` : b.caption} loading="lazy" className="h-full w-full object-cover" />
+                <img src={b.src} alt={b.caption} loading="lazy" className="h-full w-full object-cover" />
               </button>
               <figcaption className="font-mono-caps mt-3 flex justify-between gap-3 text-xs text-white/80">
                 <span>{String(i + 1).padStart(2, "0")}</span>
@@ -505,15 +587,20 @@ function BackCover() {
             <TypeLine text="Start the spark." step={0} />
             <Appear step={1}>
               <a
-                href={`mailto:${profile.email}`}
-                data-cursor="Say hi"
+                href={profile.agencyUrl}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="Book"
                 className="font-serif-display group mt-5 inline-flex items-center gap-3 text-5xl italic leading-none md:text-7xl"
               >
-                Let's talk
+                Book me
                 <ArrowUpRight className="h-[0.7em] w-[0.7em] transition-transform duration-500 group-hover:-translate-y-2 group-hover:translate-x-2" />
               </a>
-              <p className="mt-3 text-base text-white/90 md:text-lg">{profile.email}</p>
-              <p className="font-mono-caps mt-1 text-[11px] text-white/80">Bookings · collaborations · press</p>
+              <p className="font-mono-caps mt-3 text-[11px] text-white/80">Model bookings via {profile.agency}</p>
+              <a href={`mailto:${profile.email}`} className="mt-5 block text-base text-white/90 underline decoration-white/40 underline-offset-4 hover:decoration-white md:text-lg">
+                {profile.email}
+              </a>
+              <p className="font-mono-caps mt-1 text-[11px] text-white/80">Brand collabs · press</p>
             </Appear>
           </div>
 
