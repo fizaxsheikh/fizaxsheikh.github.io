@@ -1,12 +1,10 @@
 // Everything you'd want to edit (words, links, photos) lives in this file.
 // Each photo/video is used in exactly one place on the site.
-import coverBlue from "../assets/photos/cover-blue.jpg";
-import coverCutout from "../assets/photos/cover-cutout.webp";
+import coverCutout from "../assets/photos/cover-cutout-beauty.webp";
 import digiHeadshot from "../assets/photos/digi-headshot.jpg";
 import digiSmile from "../assets/photos/digi-smile.jpg";
 import digiFront from "../assets/photos/digi-front.jpg";
 import digiFull from "../assets/photos/digi-full.jpg";
-import shootBeauty from "../assets/photos/shoot/beauty-white-shirt.jpg";
 import shootJacket from "../assets/photos/shoot/tailoring-jacket.jpg";
 import shootKnit from "../assets/photos/shoot/tailoring-knit.jpg";
 import shootRedArm from "../assets/photos/shoot/red-arm-up.jpg";
@@ -51,34 +49,32 @@ export const stats = [
   { label: "Eyes", value: "Brown" },
 ];
 
-// "The Feature": the test shoot. `look` groups photos by outfit.
+// "The Feature": the test shoot. The beauty shot is the cover and the
+// laughing white-linen shot is in About, so they aren't repeated here.
 export const shoot = {
   credit: "Photographed by Alanna Gilbert",
   date: "Los Angeles · August 2026",
-  lead: { src: shootBeauty, caption: "Beauty" },
+  lead: { src: shootRedArm, caption: "Look 02 · Red" },
   grid: [
     { src: shootJacket, caption: "Look 01 · Tailoring" },
     { src: shootKnit, caption: "Look 01 · Tailoring" },
-    { src: shootRedArm, caption: "Look 02 · Red" },
     { src: shootRedHip, caption: "Look 02 · Red" },
-  ],
-  row: [
     { src: shootLeather, caption: "Look 03 · Leather" },
-    { src: shootWhiteSeated, caption: "Look 04 · White linen" },
-    { src: shootWhiteSmile, caption: "Look 04 · White linen" },
   ],
+  last: { src: shootWhiteSeated, caption: "Look 04 · White linen" },
+  looks: ["Tailoring", "Red", "Leather", "White linen"],
 };
 
-export const issue = { number: "01", season: "Fall 2026" };
+export const issue = { number: "02", season: "Winter 2026" };
 
 export const cover = {
-  photo: coverBlue,
   cutout: coverCutout,
+  alt: "Fiza Sheikh, cover portrait in a white shirt",
   // Clickable cover lines on the right (desktop)
   lines: [
     { text: "Inside: the new shoot", href: "#portfolio" },
     { text: "Digis & stats", href: "#digis" },
-    { text: "Let's work together", href: "#contact" },
+    { text: "Off duty", href: "#offduty" },
   ],
   headline: "The one to watch",
   sub: "Model · Creative · Influencer",
@@ -98,8 +94,11 @@ export const about = {
     { title: "UCLA alumna", detail: "Financial analyst by day" },
     { title: "Fitness", detail: "Model · fitness · fashion" },
   ],
-  video: { src: onTheGo, poster: onTheGoPoster, caption: "On the go, Los Angeles" },
+  photo: { src: shootWhiteSmile, caption: "Between frames, August 2026" },
 };
+
+// "Off Duty": the reel that plays next to the Instagram grid.
+export const reel = { src: onTheGo, poster: onTheGoPoster, caption: "On the go, Los Angeles" };
 
 // Digitals in the order agencies expect (headshot, smile, waist up, full length).
 // Only real, unretouched photos belong here; add profile and back shots when you have them.

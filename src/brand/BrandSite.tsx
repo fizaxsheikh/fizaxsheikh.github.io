@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
-import { about, cover, digis, instagramPosts, issue, profile, shoot, stats, ticker, workedWith } from "./content";
+import { about, cover, digis, instagramPosts, issue, profile, reel, shoot, stats, ticker, workedWith } from "./content";
 import { Cursor, Reveal, prefersReducedMotion, useMediaQuery, useScrollProgress } from "./motion";
 import moodboard from "../assets/photos/moodboard.jpg";
 import pink from "../assets/photos/pink.jpg";
@@ -20,11 +20,10 @@ export function BrandSite() {
         <main>
           <Cover />
           <Ticker />
-          <About />
           <Feature />
           <Digis />
-          <MoodBoard />
-          <OnInstagram />
+          <About />
+          <OffDuty />
           <BackCover />
         </main>
         <Footer />
@@ -35,10 +34,10 @@ export function BrandSite() {
 }
 
 const navLinks = [
-  { href: "#about", label: "About" },
   { href: "#portfolio", label: "Portfolio" },
   { href: "#digis", label: "Digis" },
-  { href: "#moodboard", label: "Mood Board" },
+  { href: "#about", label: "About" },
+  { href: "#offduty", label: "Off Duty" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -105,15 +104,15 @@ function Cover() {
       {/* Cover star: photo cut-out layered over the masthead */}
       <img
         src={cover.cutout}
-        alt={`${profile.name}, cover portrait in a cobalt halter top`}
-        className="cover-rise absolute bottom-0 left-1/2 z-20 h-[74svh] w-auto max-w-none [-webkit-mask-composite:source-in] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_9%,black_91%,transparent),linear-gradient(to_top,transparent,black_12%)] md:h-[84svh]"
+        alt={cover.alt}
+        className="cover-rise absolute bottom-0 left-1/2 z-20 h-[66svh] w-auto max-w-none [-webkit-mask-composite:source-in] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_14%,black_84%,transparent),linear-gradient(to_top,transparent,black_18%)] md:h-[82svh]"
         style={{ translate: "-50% calc(var(--out, 0) * 6vh)" }}
       />
 
       {/* Cover lines */}
-      <div className="absolute inset-x-0 bottom-0 z-30 flex items-end justify-between px-5 pb-6 md:px-10 md:pb-10">
-        <div className="fade-up max-w-[46%] space-y-2 rounded-sm bg-paper/70 p-2 backdrop-blur-[2px] md:max-w-none md:space-y-3 md:bg-transparent md:p-0 md:backdrop-blur-0" style={{ animationDelay: "1.4s" }}>
-          <p className="font-serif-display text-3xl italic leading-[0.95] md:text-5xl lg:text-6xl">{cover.headline}.</p>
+      <div className="absolute inset-x-0 bottom-0 z-30 flex items-end justify-between bg-gradient-to-t from-paper via-paper/90 to-transparent px-5 pb-6 pt-16 md:bg-none md:px-10 md:pb-10 md:pt-0">
+        <div className="fade-up relative z-30 space-y-1.5 md:space-y-3" style={{ animationDelay: "1.4s" }}>
+          <p className="font-serif-display text-[2rem] italic leading-[0.95] md:text-5xl lg:text-6xl">{cover.headline}.</p>
           <p className="font-mono-caps text-[10px] md:text-xs">{cover.sub}</p>
         </div>
         <div className="fade-up hidden space-y-3 text-right md:block" style={{ animationDelay: "1.6s" }}>
@@ -166,20 +165,21 @@ function Ticker() {
   );
 }
 
-// Editorial profile: pull quote + short first-person bio on the left, the film still on the right.
+// Editorial profile: pull quote, bio, credentials on the left; a candid from the shoot on the right.
 function About() {
+  const openPhoto = useContext(LightboxContext);
   return (
-    <section id="about" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 md:px-10 md:py-36">
+    <section id="about" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 md:px-10 md:pb-24 md:pt-32">
       <div className="font-mono-caps flex items-baseline justify-between border-b border-black/15 pb-4 text-xs">
         <span className="text-cobalt">About</span>
         <span className="text-black/60">Profile · Nº {issue.number}</span>
       </div>
 
       <div className="mt-14 grid gap-14 md:mt-20 md:grid-cols-12 md:gap-x-16">
-        <div className="md:col-span-5">
+        <div className="md:col-span-7">
           <Reveal>
-            <blockquote className="relative">
-              <p className="font-serif-display text-[2.6rem] italic leading-[1.04] tracking-[-0.01em] md:text-[3.6rem]">
+            <blockquote>
+              <p className="font-serif-display text-[2.6rem] italic leading-[1.04] tracking-[-0.01em] md:text-[4rem]">
                 <span className="text-cobalt">“</span>
                 {about.quote}
                 <span className="text-cobalt">”</span>
@@ -187,28 +187,13 @@ function About() {
               <footer className="font-mono-caps mt-6 text-xs text-black/60">— {profile.name}</footer>
             </blockquote>
           </Reveal>
-          <div className="mt-12 max-w-[34rem] space-y-5 text-[1.075rem] leading-[1.8] text-[color:var(--ink)]/85">
+          <div className="mt-12 max-w-[36rem] space-y-5 text-[1.075rem] leading-[1.8] text-[color:var(--ink)]/85">
             {about.paragraphs.map((para, i) => (
               <Reveal key={i} delay={120 + i * 100}>
                 <p className={i === 0 ? "dropcap" : ""}>{para}</p>
               </Reveal>
             ))}
           </div>
-        </div>
-
-        <div className="md:col-span-7 md:pt-4">
-          <Reveal from="curtain">
-            <figure>
-              <div className="aspect-video overflow-hidden">
-                <VideoTile src={about.video.src} poster={about.video.poster} title={about.video.caption} />
-              </div>
-              <figcaption className="font-mono-caps mt-3 flex justify-between text-[11px] text-black/60">
-                <span>Fig. 01</span>
-                <span>{about.video.caption}</span>
-              </figcaption>
-            </figure>
-          </Reveal>
-
           <dl className="mt-14 grid gap-8 sm:grid-cols-3 sm:gap-6">
             {about.credentials.map((c, i) => (
               <Reveal key={c.title} delay={i * 110} className="border-t border-black/80 pt-4">
@@ -219,6 +204,26 @@ function About() {
             ))}
           </dl>
           <WorkedWith />
+        </div>
+
+        <div className="md:col-span-5 md:pt-2">
+          <Reveal from="curtain" className="md:sticky md:top-28">
+            <figure>
+              <button
+                type="button"
+                data-cursor="View"
+                onClick={() => openPhoto(about.photo)}
+                className="photo-hover block aspect-[4/5] w-full overflow-hidden"
+                aria-label={`Open photo: ${about.photo.caption}`}
+              >
+                <img src={about.photo.src} alt={`${profile.name} laughing in white linen`} loading="lazy" className="h-full w-full object-cover" />
+              </button>
+              <figcaption className="font-mono-caps mt-3 flex justify-between text-[11px] text-black/60">
+                <span>Fig. 01</span>
+                <span>{about.photo.caption}</span>
+              </figcaption>
+            </figure>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -285,7 +290,7 @@ function VideoTile({ src, poster, title, children }: { src: string; poster?: str
 // "The Feature": the test shoot, laid out like a magazine spread.
 function Feature() {
   return (
-    <section id="portfolio" className="mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 md:px-10 md:pb-36">
+    <section id="portfolio" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 md:px-10 md:py-32">
       <div className="font-mono-caps flex items-baseline justify-between border-b border-black/15 pb-4 text-xs">
         <span className="text-cobalt">The Feature</span>
         <span className="text-black/60">Portfolio · Nº {issue.number}</span>
@@ -314,11 +319,30 @@ function Feature() {
             <FeaturePhoto photo={p} index={i + 2} />
           </Reveal>
         ))}
-        {shoot.row.map((p, i) => (
-          <Reveal key={p.src} delay={i * 90} className={`md:col-span-4 ${i === 0 ? "col-span-2 md:col-span-4" : ""}`}>
-            <FeaturePhoto photo={p} index={i + 2 + shoot.grid.length} />
-          </Reveal>
-        ))}
+        <Reveal className="md:col-span-3">
+          <FeaturePhoto photo={shoot.last} index={shoot.grid.length + 2} />
+        </Reveal>
+        <Reveal delay={120} className="flex flex-col justify-between border-t border-black/80 pt-4 md:col-span-9 md:ml-6">
+          <div>
+            <p className="font-mono-caps text-[10px] text-cobalt md:text-[11px]">The looks</p>
+            <ol className="font-serif-display mt-3 space-y-1 text-xl leading-snug md:mt-5 md:grid md:grid-cols-2 md:gap-x-10 md:gap-y-2 md:space-y-0 md:text-4xl">
+              {shoot.looks.map((l, i) => (
+                <li key={l} className="flex items-baseline gap-2 md:gap-4">
+                  <span className="font-mono-caps text-[10px] text-black/50 md:text-xs">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="italic">{l}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <a
+            href={profile.agencyUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="font-mono-caps mt-6 inline-flex w-fit items-center gap-2 border-b border-black pb-1 text-[10px] hover:border-cobalt hover:text-cobalt md:text-xs"
+          >
+            Book through {profile.agency} <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </Reveal>
       </div>
     </section>
   );
@@ -452,207 +476,130 @@ function Digis() {
   );
 }
 
-function MoodBoard() {
-  const ref = useScrollProgress<HTMLElement>((p, el) => el.style.setProperty("--mb", p.toFixed(4)));
+// "Off Duty": the personality half: mood board, the reel and recent Instagram posts.
+function OffDuty() {
   const openPhoto = useContext(LightboxContext);
   return (
-    <section id="moodboard" ref={ref} className="scroll-mt-16 overflow-hidden bg-[#e9e2d6] pt-16 md:pt-24">
-      <div className="mx-auto mb-8 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-5 md:px-10">
-        <Reveal>
-          <h2 className="font-serif-display text-6xl italic md:text-8xl">The Mood Board</h2>
-        </Reveal>
-        <Reveal delay={150}>
-          <p className="font-mono-caps text-xs text-black/70">Pages from my life, cut & taped</p>
-        </Reveal>
-      </div>
-      <Reveal from="curtain" className="w-full">
-        <button
-          type="button"
-          data-cursor="View"
-          onClick={() => openPhoto({ src: moodboard, caption: "The Mood Board" })}
-          className="block w-full overflow-hidden"
-          aria-label="Open the mood board full screen"
-        >
-          <img
-            src={moodboard}
-            alt="Fiza's mood board: photos from the gym, UCLA, city trips and hikes with Fiza's dog, plus notes on Fiza's niches (beauty & style, lifestyle & wellness, career) and simple pleasures (gaming, basketball, video games, horror movies, R&B and dancing, nightlife)."
-            loading="lazy"
-            className="block w-full"
-            style={{ transform: "scale(calc(1.08 - var(--mb, 0) * 0.08))" }}
-          />
-        </button>
-      </Reveal>
-    </section>
-  );
-}
-
-function OnInstagram() {
-  return (
-    <section className="bg-paper pb-16 pt-14 md:pb-24 md:pt-20">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 px-5 md:px-10">
-        <Reveal>
-          <h2 className="font-serif-display text-5xl italic md:text-7xl">On Instagram</h2>
-        </Reveal>
-        <Reveal delay={120}>
-          <a href={profile.instagram} target="_blank" rel="noreferrer" className="font-mono-caps text-xs text-black/70 hover:text-cobalt">
-            Follow {profile.instagramHandle} ↗
-          </a>
-        </Reveal>
-      </div>
-      <div className="grid grid-cols-3 gap-1 md:grid-cols-6">
-        {instagramPosts.map((p, i) => (
-          <Reveal key={p.href} delay={i * 70}>
-            <a href={p.href} target="_blank" rel="noreferrer" data-cursor="Open" className="group relative block aspect-[4/5] overflow-hidden">
-              <img src={p.src} alt={p.caption} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-transparent p-3 text-sm text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                {p.caption}
-              </span>
-            </a>
+    <section id="offduty" className="scroll-mt-16 border-t border-black/10 bg-paper py-24 md:py-32">
+      <div className="mx-auto max-w-7xl px-5 md:px-10">
+        <div className="font-mono-caps flex items-baseline justify-between border-b border-black/15 pb-4 text-xs">
+          <span className="text-cobalt">Off Duty</span>
+          <span className="text-black/60">Life · Nº {issue.number}</span>
+        </div>
+        <div className="mt-12 flex flex-wrap items-end justify-between gap-4 md:mt-16">
+          <Reveal>
+            <h2 className="font-serif-display text-6xl italic leading-[0.95] md:text-8xl">Off duty.</h2>
           </Reveal>
-        ))}
+          <Reveal delay={150}>
+            <p className="font-mono-caps text-xs text-black/70">Pages from my life, cut & taped</p>
+          </Reveal>
+        </div>
+
+        <Reveal from="curtain" className="mt-10 md:mt-14">
+          <button
+            type="button"
+            data-cursor="View"
+            onClick={() => openPhoto({ src: moodboard, caption: "The Mood Board" })}
+            className="photo-hover block w-full overflow-hidden"
+            aria-label="Open the mood board full screen"
+          >
+            <img
+              src={moodboard}
+              alt="Fiza's mood board: photos from the gym, UCLA, city trips and hikes with Fiza's dog, plus notes on Fiza's niches (beauty & style, lifestyle & wellness, career) and simple pleasures (gaming, basketball, video games, horror movies, R&B and dancing, nightlife)."
+              loading="lazy"
+              className="block w-full"
+            />
+          </button>
+        </Reveal>
+
+        <div className="mt-5 grid gap-5 md:grid-cols-12">
+          <Reveal className="md:col-span-5">
+            <figure className="flex h-full flex-col">
+              <div className="aspect-video overflow-hidden md:aspect-auto md:flex-1">
+                <VideoTile src={reel.src} poster={reel.poster} title={reel.caption} />
+              </div>
+              <figcaption className="font-mono-caps mt-3 flex justify-between text-[11px] text-black/60">
+                <span>Reel</span>
+                <span>{reel.caption}</span>
+              </figcaption>
+            </figure>
+          </Reveal>
+          <div className="md:col-span-7">
+            <div className="grid grid-cols-3 gap-1.5">
+              {instagramPosts.map((p, i) => (
+                <Reveal key={p.href} delay={i * 60}>
+                  <a href={p.href} target="_blank" rel="noreferrer" data-cursor="Open" className="group relative block aspect-square overflow-hidden">
+                    <img src={p.src} alt={p.caption} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-transparent p-2 text-xs text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:p-3 md:text-sm">
+                      {p.caption}
+                    </span>
+                  </a>
+                </Reveal>
+              ))}
+            </div>
+            <div className="font-mono-caps mt-3 flex justify-between text-[11px] text-black/60">
+              <span>On Instagram</span>
+              <a href={profile.instagram} target="_blank" rel="noreferrer" className="hover:text-cobalt">
+                Follow {profile.instagramHandle} ↗
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-// Scroll-driven "step into the frame": the pink photo starts as a small camera viewfinder,
-// opens out to fill the screen as you scroll, the shutter flashes, then the words and
-// contact details type themselves onto the photo.
+// Back cover: one screen, the pink photo full bleed with booking and socials on top.
 function BackCover() {
-  const [flash, setFlash] = useState(false);
-  const fired = useRef(false);
-  const ref = useScrollProgress<HTMLElement>((p, el) => {
-    // The stage is pinned while p runs ~0.28 → 0.72: open the frame first, then reveal the text
-    const t = Math.min(1, Math.max(0, (p - 0.24) / 0.28));
-    const show = Math.min(1, Math.max(0, (p - 0.5) / 0.16));
-    el.style.setProperty("--open", (1 - Math.pow(1 - t, 3)).toFixed(4));
-    el.style.setProperty("--show", show.toFixed(4));
-    if (t >= 1 && !fired.current) {
-      fired.current = true;
-      setFlash(true);
-      window.setTimeout(() => setFlash(false), 700);
-    }
-    if (t < 0.6) fired.current = false;
-  });
-
   const links = [
     { href: profile.instagram, label: "Instagram", value: profile.instagramHandle },
     { href: profile.tiktok, label: "TikTok", value: profile.tiktokHandle },
   ];
 
   return (
-    <section id="contact" ref={ref} className="relative h-[260vh] bg-[#d9668f] text-white">
+    <section id="contact" className="relative h-[100svh] min-h-[640px] overflow-hidden bg-[#d9668f] text-white">
       <h2 className="sr-only">Contact: bookings, collaborations and press</h2>
-      <div className="sticky top-0 h-screen overflow-hidden">
-        {/* The photo, clipped to a window that opens as you scroll */}
-        <div
-          className="absolute inset-0"
-          style={{
-            clipPath:
-              "inset(calc((1 - var(--open, 0)) * 28%) calc((1 - var(--open, 0)) * 34%) round calc((1 - var(--open, 0)) * 28px))",
-          }}
-        >
-          <img
-            src={pink}
-            alt={`${profile.name} winking on a pink backdrop`}
-            loading="lazy"
-            className="h-full w-full object-cover"
-            style={{ transform: "scale(calc(1.35 - var(--open, 0) * 0.35))" }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent md:hidden" />
-        </div>
+      <img src={pink} alt={`${profile.name} winking on a pink backdrop`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/5 to-black/10 md:bg-gradient-to-r md:from-black/30 md:via-transparent md:to-black/30" />
 
-        {/* Viewfinder overlay: corner brackets ride the edge of the window, then fade as it fills the screen */}
-        <div
-          className="pointer-events-none absolute"
-          style={{
-            inset: "calc((1 - var(--open, 0)) * 28% - 14px) calc((1 - var(--open, 0)) * 34% - 14px)",
-            opacity: "calc(1.4 - var(--open, 0) * 1.4)",
-          }}
-          aria-hidden="true"
-        >
-          {["left-0 top-0 border-l-2 border-t-2", "right-0 top-0 border-r-2 border-t-2", "bottom-0 left-0 border-b-2 border-l-2", "bottom-0 right-0 border-b-2 border-r-2"].map((c) => (
-            <span key={c} className={`absolute h-8 w-8 border-white ${c}`} />
-          ))}
-          <span className="font-mono-caps absolute -top-7 left-0 flex items-center gap-2 text-xs text-white">
-            <span className="rec-dot h-2 w-2 rounded-full bg-red-500" /> Rec
-          </span>
-          <span className="font-mono-caps absolute -top-7 right-0 text-xs text-white">ISO 400 · f/1.8</span>
-          <span className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 border border-white/70" />
-        </div>
+      <div className="absolute inset-0 flex flex-col justify-between px-6 pb-10 pt-24 [text-shadow:0_1px_12px_rgba(0,0,0,0.25)] md:block md:p-0">
+        <Reveal className="md:absolute md:left-[7%] md:top-[26%] md:max-w-[32%]">
+          <p className="font-mono-caps text-xs md:text-sm">Start the spark.</p>
+          <a
+            href={profile.agencyUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-cursor="Book"
+            className="font-serif-display group mt-4 inline-flex items-center gap-3 text-6xl italic leading-none md:text-8xl"
+          >
+            Book me
+            <ArrowUpRight className="h-[0.6em] w-[0.6em] transition-transform duration-500 group-hover:-translate-y-2 group-hover:translate-x-2" />
+          </a>
+          <p className="font-mono-caps mt-3 text-[11px] text-white/85">Model bookings via {profile.agency}</p>
+          <a href={`mailto:${profile.email}`} className="mt-6 block text-base underline decoration-white/50 underline-offset-4 hover:decoration-white md:text-lg">
+            {profile.email}
+          </a>
+          <p className="font-mono-caps mt-1 text-[11px] text-white/85">Brand collabs · press</p>
+        </Reveal>
 
-        {/* Words + contact details, written onto the photo once it's open */}
-        <div className="absolute inset-0 flex flex-col justify-between px-6 pb-10 pt-24 [text-shadow:0_1px_12px_rgba(0,0,0,0.25)] md:block md:p-0">
-          <div className="md:absolute md:left-[7%] md:top-[24%] md:max-w-[30%]">
-            <TypeLine text="Start the spark." step={0} />
-            <Appear step={1}>
-              <a
-                href={profile.agencyUrl}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="Book"
-                className="font-serif-display group mt-5 inline-flex items-center gap-3 text-5xl italic leading-none md:text-7xl"
-              >
-                Book me
-                <ArrowUpRight className="h-[0.7em] w-[0.7em] transition-transform duration-500 group-hover:-translate-y-2 group-hover:translate-x-2" />
+        <Reveal delay={150} className="md:absolute md:bottom-[12%] md:right-[7%] md:w-[26%]">
+          <p className="font-mono-caps text-xs md:text-sm">Connect with me :)</p>
+          <div className="mt-4 grid gap-3 md:gap-4">
+            {links.map((l) => (
+              <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="group flex items-center justify-between border-b border-white/50 pb-2 md:pb-3">
+                <span>
+                  <span className="font-mono-caps block text-[11px] text-white/85">{l.label}</span>
+                  <span className="font-serif-display block text-2xl md:text-3xl">{l.value}</span>
+                </span>
+                <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
               </a>
-              <p className="font-mono-caps mt-3 text-[11px] text-white/80">Model bookings via {profile.agency}</p>
-              <a href={`mailto:${profile.email}`} className="mt-5 block text-base text-white/90 underline decoration-white/40 underline-offset-4 hover:decoration-white md:text-lg">
-                {profile.email}
-              </a>
-              <p className="font-mono-caps mt-1 text-[11px] text-white/80">Brand collabs · press</p>
-            </Appear>
+            ))}
           </div>
-
-          <div className="md:absolute md:right-[7%] md:top-[24%] md:w-[26%]">
-            <TypeLine text="Connect with me :)" step={1.5} />
-            <div className="mt-4 grid gap-3 md:mt-6 md:gap-4">
-              {links.map((l, i) => (
-                <Appear key={l.label} step={2.2 + i * 0.5}>
-                  <a href={l.href} target="_blank" rel="noreferrer" className="group flex items-center justify-between border-b border-white/40 pb-2 md:pb-3">
-                    <span>
-                      <span className="font-mono-caps block text-[11px] text-white/80">{l.label}</span>
-                      <span className="font-serif-display block text-2xl md:text-3xl">{l.value}</span>
-                    </span>
-                    <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                  </a>
-                </Appear>
-              ))}
-            </div>
-          </div>
-
-          <div className="hidden text-right md:absolute md:bottom-[8%] md:right-[7%] md:block">
-            <TypeLine text="Los Angeles, California" step={3.2} />
-            <TypeLine text={`${profile.instagramHandle} · ${profile.tiktokHandle}`} step={4} />
-          </div>
-        </div>
-
-        {/* Shutter flash once the frame is fully open */}
-        <div className={`pointer-events-none absolute inset-0 bg-white ${flash ? "shutter-flash" : "opacity-0"}`} aria-hidden="true" />
+        </Reveal>
       </div>
     </section>
   );
-}
-
-// Each text item has a `step`; --show (0 → 1) runs through the steps in order.
-const SHOW_STEPS = 5;
-
-// Mono caps line that wipes on left to right, like it's being typed.
-function TypeLine({ text, step }: { text: string; step: number }) {
-  return (
-    <p
-      className="font-mono-caps text-xs text-white md:text-sm"
-      style={{ clipPath: `inset(0 calc(100% - clamp(0, var(--show, 0) * ${SHOW_STEPS} - ${step}, 1) * 100%) -4px 0)` }}
-    >
-      {text}
-    </p>
-  );
-}
-
-// Fades and lifts into place when its step comes up.
-function Appear({ step, children }: { step: number; children: React.ReactNode }) {
-  const v = `clamp(0, var(--show, 0) * ${SHOW_STEPS} - ${step}, 1)`;
-  return <div style={{ opacity: v, transform: `translateY(calc((1 - ${v}) * 16px))` }}>{children}</div>;
 }
 
 function Footer() {
