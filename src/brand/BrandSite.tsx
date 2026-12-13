@@ -22,6 +22,7 @@ export function BrandSite() {
           <Ticker />
           <Feature />
           <Digis />
+          <Intro />
           <About />
           <OffDuty />
           <BackCover />
@@ -476,11 +477,66 @@ function Digis() {
   );
 }
 
-// "Off Duty": the personality half: mood board, the reel and recent Instagram posts.
-function OffDuty() {
-  const openPhoto = useContext(LightboxContext);
+// The intro video, full width with the sound toggle.
+function Intro() {
   return (
-    <section id="offduty" className="scroll-mt-16 border-t border-black/10 bg-paper py-24 md:py-32">
+    <section
+      id="intro"
+      className="mx-auto max-w-7xl scroll-mt-20 px-5 pt-24 md:px-10 md:pt-32"
+    >
+      <div className="font-mono-caps flex items-baseline justify-between border-b border-black/15 pb-4 text-xs">
+        <span className="text-cobalt">Intro</span>
+        <span className="text-black/60">Reel · Nº {issue.number}</span>
+      </div>
+      <Reveal from="curtain" className="mt-10 md:mt-14">
+        <figure>
+          <div className="aspect-video overflow-hidden">
+            <VideoTile
+              src={reel.src}
+              poster={reel.poster}
+              title={reel.caption}
+            />
+          </div>
+          <figcaption className="font-mono-caps mt-3 flex justify-between text-[11px] text-black/60">
+            <span>Fig. 01 · Tap for sound</span>
+            <span>{reel.caption}</span>
+          </figcaption>
+        </figure>
+      </Reveal>
+    </section>
+  );
+}
+
+// "Off Duty": the personality half. On desktop the mood board pins and opens out
+// to fill the screen as you scroll onto it; then recent Instagram posts.
+function OffDuty() {
+  const desktop = useMediaQuery("(min-width: 768px)");
+  const openPhoto = useContext(LightboxContext);
+  const boardRef = useScrollProgress<HTMLDivElement>((p, el) => {
+    // p ≈ 0.31 when the board pins at the top of the screen; open fully just before that
+    const t = Math.min(1, Math.max(0, (p - 0.12) / 0.2));
+    el.style.setProperty("--fill", (1 - Math.pow(1 - t, 3)).toFixed(4));
+  });
+
+  const board = (
+    <img
+      src={moodboard}
+      alt="Fiza's mood board: photos from the gym, UCLA, city trips and hikes with Fiza's dog, plus notes on Fiza's niches (beauty & style, lifestyle & wellness, career) and simple pleasures (gaming, basketball, video games, horror movies, R&B and dancing, nightlife)."
+      loading="lazy"
+      className={desktop ? "h-full w-full object-cover" : "block w-full"}
+      style={
+        desktop
+          ? { transform: "scale(calc(1.12 - var(--fill, 0) * 0.12))" }
+          : undefined
+      }
+    />
+  );
+
+  return (
+    <section
+      id="offduty"
+      className="scroll-mt-16 border-t border-black/10 bg-paper pt-24 md:pt-32"
+    >
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="font-mono-caps flex items-baseline justify-between border-b border-black/15 pb-4 text-xs">
           <span className="text-cobalt">Off Duty</span>
@@ -488,62 +544,96 @@ function OffDuty() {
         </div>
         <div className="mt-12 flex flex-wrap items-end justify-between gap-4 md:mt-16">
           <Reveal>
-            <h2 className="font-serif-display text-6xl italic leading-[0.95] md:text-8xl">Off duty.</h2>
+            <h2 className="font-serif-display text-6xl italic leading-[0.95] md:text-8xl">
+              The Mood Board
+            </h2>
           </Reveal>
           <Reveal delay={150}>
-            <p className="font-mono-caps text-xs text-black/70">Pages from my life, cut & taped</p>
+            <p className="font-mono-caps text-xs text-black/70">
+              Pages from my life, cut & taped
+            </p>
           </Reveal>
         </div>
+      </div>
 
-        <Reveal from="curtain" className="mt-10 md:mt-14">
-          <button
-            type="button"
-            data-cursor="View"
-            onClick={() => openPhoto({ src: moodboard, caption: "The Mood Board" })}
-            className="photo-hover block w-full overflow-hidden"
-            aria-label="Open the mood board full screen"
-          >
-            <img
-              src={moodboard}
-              alt="Fiza's mood board: photos from the gym, UCLA, city trips and hikes with Fiza's dog, plus notes on Fiza's niches (beauty & style, lifestyle & wellness, career) and simple pleasures (gaming, basketball, video games, horror movies, R&B and dancing, nightlife)."
-              loading="lazy"
-              className="block w-full"
-            />
-          </button>
-        </Reveal>
-
-        <div className="mt-5 grid gap-5 md:grid-cols-12">
-          <Reveal className="md:col-span-5">
-            <figure className="flex h-full flex-col">
-              <div className="aspect-video overflow-hidden md:aspect-auto md:flex-1">
-                <VideoTile src={reel.src} poster={reel.poster} title={reel.caption} />
-              </div>
-              <figcaption className="font-mono-caps mt-3 flex justify-between text-[11px] text-black/60">
-                <span>Reel</span>
-                <span>{reel.caption}</span>
-              </figcaption>
-            </figure>
-          </Reveal>
-          <div className="md:col-span-7">
-            <div className="grid grid-cols-3 gap-1.5">
-              {instagramPosts.map((p, i) => (
-                <Reveal key={p.href} delay={i * 60}>
-                  <a href={p.href} target="_blank" rel="noreferrer" data-cursor="Open" className="group relative block aspect-square overflow-hidden">
-                    <img src={p.src} alt={p.caption} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-transparent p-2 text-xs text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:p-3 md:text-sm">
-                      {p.caption}
-                    </span>
-                  </a>
-                </Reveal>
-              ))}
-            </div>
-            <div className="font-mono-caps mt-3 flex justify-between text-[11px] text-black/60">
-              <span>On Instagram</span>
-              <a href={profile.instagram} target="_blank" rel="noreferrer" className="hover:text-cobalt">
-                Follow {profile.instagramHandle} ↗
-              </a>
-            </div>
+      <div
+        ref={boardRef}
+        className={desktop ? "relative mt-10 h-[220vh]" : "mt-8"}
+      >
+        {desktop ? (
+          <div className="sticky top-0 h-screen overflow-hidden">
+            <button
+              type="button"
+              data-cursor="View"
+              onClick={() =>
+                openPhoto({ src: moodboard, caption: "The Mood Board" })
+              }
+              className="absolute inset-0 block overflow-hidden"
+              style={{
+                clipPath:
+                  "inset(calc((1 - var(--fill, 0)) * 7%) calc((1 - var(--fill, 0)) * 8%) round calc((1 - var(--fill, 0)) * 6px))",
+              }}
+              aria-label="Open the mood board full screen"
+            >
+              {board}
+            </button>
           </div>
+        ) : (
+          <Reveal from="curtain">
+            <button
+              type="button"
+              onClick={() =>
+                openPhoto({ src: moodboard, caption: "The Mood Board" })
+              }
+              className="block w-full"
+              aria-label="Open the mood board full screen"
+            >
+              {board}
+            </button>
+          </Reveal>
+        )}
+      </div>
+
+      <div className="py-16 md:py-24">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 px-5 md:mb-8 md:px-10">
+          <Reveal>
+            <h3 className="font-serif-display text-5xl italic md:text-7xl">
+              On Instagram
+            </h3>
+          </Reveal>
+          <Reveal delay={120}>
+            <a
+              href={profile.instagram}
+              target="_blank"
+              rel="noreferrer"
+              className="font-mono-caps text-xs text-black/70 hover:text-cobalt"
+            >
+              Follow {profile.instagramHandle} ↗
+            </a>
+          </Reveal>
+        </div>
+        <div className="grid grid-cols-3 gap-1 md:grid-cols-6">
+          {instagramPosts.map((p, i) => (
+            <Reveal key={p.href} delay={i * 60}>
+              <a
+                href={p.href}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="Open"
+                className="group relative block aspect-[4/5] overflow-hidden"
+              >
+                <img
+                  src={p.src}
+                  alt={p.caption}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-transparent p-3 text-sm text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  {p.caption}
+                </span>
+              </a>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

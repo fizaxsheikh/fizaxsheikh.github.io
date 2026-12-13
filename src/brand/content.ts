@@ -97,7 +97,7 @@ export const about = {
   photo: { src: shootWhiteSmile, caption: "Between frames, August 2026" },
 };
 
-// "Off Duty": the reel that plays next to the Instagram grid.
+// The intro video: its own section, just before About.
 export const reel = { src: onTheGo, poster: onTheGoPoster, caption: "On the go, Los Angeles" };
 
 // Digitals in the order agencies expect (headshot, smile, waist up, full length).
